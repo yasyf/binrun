@@ -8,7 +8,14 @@ permissions:
   contents: write
 
 jobs:
+  macos:
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/macos.yml
+
   release:
+    needs: macos
     uses: yasyf/homebrew-tap/.github/workflows/release-go.yml@v1
     secrets: inherit
 

@@ -22,12 +22,8 @@ permissions:
 
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest","macos-latest"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v6
@@ -36,6 +32,14 @@ jobs:
           cache: true
       - name: Vet
         run: go vet ./...
+      - name: Vet and build (darwin)
+        env:
+          GOOS: darwin
+          GOARCH: arm64
+          CGO_ENABLED: "0"
+        run: |
+          go vet ./...
+          go build ./...
       - name: Test (race)
         run: go test -race ./...
       - name: Build
