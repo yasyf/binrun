@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -31,8 +31,10 @@ jobs:
           go-version-file: go.mod
           cache: true
       - name: Vet
+        if: ${{ !cancelled() }}
         run: go vet ./...
       - name: Vet and build (darwin)
+        if: ${{ !cancelled() }}
         env:
           GOOS: darwin
           GOARCH: arm64
@@ -41,34 +43,18 @@ jobs:
           go vet ./...
           go build ./...
       - name: Test (race)
+        if: ${{ !cancelled() }}
         run: go test -race ./...
       - name: Build
+        if: ${{ !cancelled() }}
         run: go build ./...
-
-  lint:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-          cache: true
       - name: golangci-lint
+        if: ${{ !cancelled() }}
         uses: golangci/golangci-lint-action@v9
         with:
           version: latest
-
-  vuln:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-          cache: true
       - name: govulncheck
+        if: ${{ !cancelled() }}
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@latest
           govulncheck ./...
